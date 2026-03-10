@@ -1,0 +1,113 @@
+@inject IPlantService PlantService
+@inject IPlantTypeService PlantTypeService
+
+<div class="card mb-4 border-success border-opacity-25">
+    <div class="card-header bg-success bg-opacity-10">
+        <h5 class="mb-0">
+            <i class="bi bi-plus-circle text-success me-2"></i>Add New Plant
+        </h5>
+    </div>
+    <div class="card-body">
+        <EditForm Model="_newPlant" OnValidSubmit="HandleSubmitAsync">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" />
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Plant Name <span class="text-danger">*</span></label>
+                    <InputText class="form-control" @bind-Value="_newPlant.Name" placeholder="e.g., Cherry Tomato" />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Plant Type</label>
+                    <InputSelect class="form-select" @bind-Value="_newPlant.PlantTypeId">
+                        <option value="@Guid.Empty">-- Select Type --</option>
+                        @foreach (var type in _plantTypes)
+                        {
+                            <option value="@type.Id">@type.Name</option>
+                        }
+                    </InputSelect>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Zone</label>
+                    <InputText class="form-control" @bind-Value="_newPlant.Zone" placeholder="e.g., Zone 7b" />
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Planted Date</label>
+                    <InputDate class="form-control" @bind-Value="_newPlant.PlantedDate" />
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Expected Harvest</label>
+                    <InputDate class="form-control" @bind-Value="_newPlant.ExpectedHarvestDate" />
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Water Every (days)</label>
+                    <InputNumber class="form-control" @bind-Value="_newPlant.WaterFrequencyDays" min="1" />
+                </div>
+
+                <div class="col-md-8">
+                    <label class="form-label fw-semibold">Notes</label>
+                    <InputTextArea class="form-control" @bind-Value="_newPlant.Notes" rows="2" placeholder="Optional notes..." />
+                </div>
+            </div>
+
+            <div class="mt-3 d-flex align-items-center gap-3">
+                <button type="submit" class="btn btn-success" disabled="@_isSaving">
+                    @if (_isSaving)
+                    {
+                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                    }
+                    <i class="bi bi-plus-lg me-1"></i>Add Plant
+                </button>
+
+                @if (_successMessage is not null)
+                {
+                    <span class="text-success fw-semibold">
+                        <i class="bi bi-check-circle me-1"></i>@_successMessage
+                    </span>
+                }
+            </div>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    /// <summary>Raised after a plant is successfully saved so the parent can refresh its list.</summary>
+    [Parameter] public EventCallback OnPlantAdded { get; set; }
+
+    private PlantDto _newPlant = NewPlant();
+    private IEnumerable<PlantTypeDto> _plantTypes = [];
+    private string? _successMessage;
+    private bool _isSaving;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _plantTypes = await PlantTypeService.GetAllPlantTypesAsync();
+    }
+
+    private async Task HandleSubmitAsync()
+    {
+        _isSaving = true;
+        try
+        {
+            await PlantService.AddPlantAsync(_newPlant);
+            _newPlant = NewPlant();
+            _successMessage = "Plant added!";
+            await OnPlantAdded.InvokeAsync();
+
+            await Task.Delay(3000);
+            _successMessage = null;
+            StateHasChanged();
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private static PlantDto NewPlant() => new() { IsActive = true, WaterFrequencyDays = 3 };
+}

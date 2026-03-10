@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="MyGarden/MyGarden/MyGarden.csproj" />
+  <Project Path="MyGarden/MyGarden.Domain/MyGarden.Domain.csproj" />
+  <Project Path="MyGarden/MyGarden.Application/MyGarden.Application.csproj" />
+  <Project Path="MyGarden/MyGarden.Infrastructure/MyGarden.Infrastructure.csproj" />
+  <Project Path="MyGarden/MyGarden.Client/MyGarden.Client.csproj" />
+</Solution>

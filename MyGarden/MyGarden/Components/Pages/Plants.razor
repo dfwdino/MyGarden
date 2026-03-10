@@ -1,0 +1,103 @@
+@page "/plants"
+@rendermode InteractiveServer
+
+@inject IPlantService PlantService
+
+<PageTitle>Plants — MyGarden</PageTitle>
+
+<h2 class="mb-4">
+    <i class="bi bi-flower2 text-success me-2"></i>My Plants
+</h2>
+
+<AddPlantForm OnPlantAdded="LoadPlantsAsync" />
+
+@if (_plants is null)
+{
+    <div class="d-flex align-items-center gap-2 text-muted">
+        <div class="spinner-border spinner-border-sm" role="status"></div>
+        <span>Loading plants...</span>
+    </div>
+}
+else if (!_plants.Any())
+{
+    <div class="alert alert-info d-flex align-items-center gap-2">
+        <i class="bi bi-info-circle"></i>
+        No plants yet — add your first one above!
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">All Plants (@_plants.Count())</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Zone</th>
+                        <th>Planted</th>
+                        <th>Harvest</th>
+                        <th>Water Every</th>
+                        <th>Active</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var plant in _plants)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@plant.Name</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(plant.PlantTypeName))
+                                {
+                                    <span class="badge bg-success bg-opacity-75">@plant.PlantTypeName</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td>@(string.IsNullOrEmpty(plant.Zone) ? "—" : plant.Zone)</td>
+                            <td>@(plant.PlantedDate?.ToString("MMM d, yyyy") ?? "—")</td>
+                            <td>@(plant.ExpectedHarvestDate?.ToString("MMM d, yyyy") ?? "—")</td>
+                            <td>
+                                <span class="badge bg-info bg-opacity-75 text-dark">
+                                    <i class="bi bi-droplet me-1"></i>@plant.WaterFrequencyDays days
+                                </span>
+                            </td>
+                            <td>
+                                @if (plant.IsActive)
+                                {
+                                    <i class="bi bi-check-circle-fill text-success" title="Active"></i>
+                                }
+                                else
+                                {
+                                    <i class="bi bi-x-circle text-muted" title="Inactive"></i>
+                                }
+                            </td>
+                            <td class="text-muted small">@(string.IsNullOrEmpty(plant.Notes) ? "—" : plant.Notes)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@code {
+    private IEnumerable<PlantDto>? _plants;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPlantsAsync();
+    }
+
+    private async Task LoadPlantsAsync()
+    {
+        _plants = await PlantService.GetAllPlantsAsync();
+        StateHasChanged();
+    }
+}

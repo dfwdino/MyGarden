@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet build MyGarden.slnx)",
+      "Bash(dotnet build MyGarden/MyGarden.Infrastructure/MyGarden.Infrastructure.csproj)",
+      "Bash(dotnet build MyGarden/MyGarden/MyGarden.csproj --no-launch-profile)",
+      "Bash(dotnet build MyGarden/MyGarden/MyGarden.csproj)",
+      "Bash(node --version)"
+    ]
+  }
+}

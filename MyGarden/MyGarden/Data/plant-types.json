@@ -1,0 +1,27 @@
+[
+  {
+    "Id": "27f4b4b5-b5af-46aa-9831-fb95c672dcd5",
+    "Name": "Vegetable",
+    "Description": "Edible vegetables grown for harvest"
+  },
+  {
+    "Id": "cc65898f-fa03-4269-a50d-a4d2a984d1ea",
+    "Name": "Herb",
+    "Description": "Culinary and medicinal herbs"
+  },
+  {
+    "Id": "98d416e2-4630-448a-b1d4-011d3abc1f78",
+    "Name": "Fruit",
+    "Description": "Fruit-bearing plants and trees"
+  },
+  {
+    "Id": "8822847a-6d80-46d1-b39d-918af8fbbd94",
+    "Name": "Flower",
+    "Description": "Ornamental flowering plants"
+  },
+  {
+    "Id": "ed291b66-6599-4203-8117-d76034d0c665",
+    "Name": "Tree",
+    "Description": "Shade and ornamental trees"
+  }
+]
